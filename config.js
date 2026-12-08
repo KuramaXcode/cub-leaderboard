@@ -45,8 +45,11 @@ window.TRACKER_CONFIG = {
 window.TRACKER_GROUPS = [
   {
     id: 'mg220', gate: 220,
+    // One target for everyone from Dec 2026: Arpit, Anoj, Nikhil, Nitika and
+    // Ritika no longer have adjusted targets (the old 170 group is gone).
     members: ['Anjali Bharti', 'Antara', 'Fiza', 'Hanok', 'Khushboo', 'Kunal Kumar', 'Mayank',
-              'Pratikshya', 'Rishabh Kumar', 'Sanjana', 'Sonali', 'Yashveer Singh', 'Satyam'],
+              'Pratikshya', 'Rishabh Kumar', 'Sanjana', 'Sonali', 'Yashveer Singh', 'Yashveer', 'Satyam',
+              'Arpit', 'Anoj', 'Nikhil', 'Nitika', 'Ritika'],
     slabs: [
       { min: 15, rate: 125, label: '15+' },
       { min: 14, rate: 105, label: '14' },
@@ -55,19 +58,6 @@ window.TRACKER_GROUPS = [
       { min: 10, rate:  55, label: '10' },
       { min:  9, rate:  45, label: '9' },
       { min:  0, rate:   0, label: '0–8' },
-    ],
-  },
-  {
-    id: 'mg170', gate: 170,
-    members: ['Arpit', 'Nikhil', 'Anoj', 'Divya'],
-    slabs: [
-      { min: 13, rate: 125, label: '13+' },
-      { min: 12, rate: 105, label: '12' },
-      { min: 10, rate:  85, label: '10–11' },
-      { min:  9, rate:  65, label: '9' },
-      { min:  8, rate:  55, label: '8' },
-      { min:  7, rate:  45, label: '7' },
-      { min:  0, rate:   0, label: '0–6' },
     ],
   },
 ];
