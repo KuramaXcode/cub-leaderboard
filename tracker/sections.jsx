@@ -196,6 +196,20 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
 
   useEffect(() => { hoveredRef.current = hovered; }, [hovered]);
 
+  // Tap/click an agent's bar to see their KYCs by card. Auto-scroll pauses
+  // while it is open; it closes on a second tap, a tap elsewhere, or after 12s.
+  const [openId, setOpenId] = useState(null);
+  const openRef = useRef(null);
+  useEffect(() => {
+    openRef.current = openId;
+    if (openId === null) return;
+    const timer = setTimeout(() => setOpenId(null), 12000);
+    const onDown = e => { if (!e.target.closest || !e.target.closest('[data-card-bar]')) setOpenId(null); };
+    document.addEventListener('pointerdown', onDown);
+    return () => { clearTimeout(timer); document.removeEventListener('pointerdown', onDown); };
+  }, [openId]);
+  const toggleOpen = id => setOpenId(cur => (cur === id ? null : id));
+
   useEffect(() => {
     const PAUSE_MS = 4000;
     const SCROLL_MS = 6000;
@@ -213,7 +227,7 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
 
       const maxOff = Math.max(0, totalH - visible.clientHeight);
 
-      if (hoveredRef.current !== null) {
+      if (hoveredRef.current !== null || openRef.current !== null) {
         if (s.pausedAt === null && s.phaseStart !== null) s.pausedAt = now;
         inner.style.transform = `translateY(${-s.offset}px)`;
         rafId = requestAnimationFrame(tick);
@@ -283,7 +297,8 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
           {agents.map(a => (
             <AgentRow key={a.id} a={a} accent={accent} gateViz={gateViz} rowDesign={rowDesign}
               top={(a.rank - 1) * (ROW_H + GAP)} h={ROW_H}
-              onHover={onHover} hovered={hovered === a.id} />
+              onHover={onHover} hovered={hovered === a.id}
+              open={openId === a.id} onToggle={toggleOpen} />
           ))}
         </div>
       </div>
@@ -291,7 +306,7 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
   );
 }
 
-function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered }) {
+function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered, open, onToggle }) {
   const acc = accent === 'yellow' ? 'var(--ss-yellow-1)' : 'var(--ss-blue-4)';
   const rc = rankColor(a.rank);
   const statusDot = a.status === 'urgent' ? 'var(--ss-blood)' : a.status === 'behind' ? 'var(--ss-orange-3)' : 'var(--ss-green-3)';
@@ -340,8 +355,9 @@ function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered }) {
           })()}
         </div>
       </div>
-      {/* progress */}
-      <div style={{ minWidth: 0 }}>
+      {/* progress — tap to see the split by card */}
+      <div data-card-bar="" onClick={() => onToggle && onToggle(a.id)} title="tap to see kycs by card"
+        style={{ minWidth: 0, cursor: 'pointer', touchAction: 'manipulation' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: rowDesign === 'stat' ? 4 : 6 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
             <CountUp value={a.kyc} className="num" style={{ fontWeight: 900, fontSize: rowDesign === 'stat' ? 34 : 26, letterSpacing: '-0.03em', lineHeight: 1 }} />
@@ -357,8 +373,9 @@ function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered }) {
       </div>
       {/* earnings — daily payout model */}
       <EarningsCell a={a} accent={accent} />
+      {open && <CardBreakdown a={a} acc={acc} onClose={() => onToggle && onToggle(a.id)} />}
       {/* hover tooltip */}
-      {hovered && a.nextTier && (
+      {hovered && !open && a.nextTier && (
         <div style={{
           position: 'absolute', right: 224, top: '50%', transform: 'translateY(-50%)', zIndex: 20,
           display: 'flex', alignItems: 'center', gap: 7, padding: '6px 12px', borderRadius: 10,
@@ -372,6 +389,36 @@ function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered }) {
           <span className="num" style={{ fontSize: 13, fontWeight: 900, color: 'var(--ss-yellow-1)' }}>{a.nextTier.avg}/day</span>
         </div>
       )}
+    </div>
+  );
+}
+
+// Popover over an agent's bar: kycs per card plus total.
+const BREAKDOWN_CARDS = ['CUB', 'RBL', 'HDFC', 'IOB'];
+function CardBreakdown({ a, acc, onClose }) {
+  const cards = a.cards || {};
+  const list = [...BREAKDOWN_CARDS, ...Object.keys(cards).filter(c => !BREAKDOWN_CARDS.includes(c))];
+  return (
+    <div data-card-bar="" onClick={e => { e.stopPropagation(); onClose(); }} style={{
+      position: 'absolute', left: 316, right: 224, top: '50%', transform: 'translateY(-50%)', zIndex: 30,
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 14px', borderRadius: 12,
+      background: 'rgba(12,14,18,0.97)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-deep)',
+      whiteSpace: 'nowrap', cursor: 'pointer',
+    }}>
+      {list.map(card => {
+        const n = cards[card] || 0;
+        return (
+          <span key={card} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, opacity: n ? 1 : 0.4 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 99, background: T.cardColor(card, acc) }} />
+            <span style={{ fontSize: 13, color: 'var(--fg-secondary)', textTransform: 'lowercase' }}>{card}</span>
+            <span className="num" style={{ fontSize: 18, fontWeight: 900 }}>{n}</span>
+          </span>
+        );
+      })}
+      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, paddingLeft: 12, borderLeft: '1px solid var(--border-subtle)' }}>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>total</span>
+        <span className="num" style={{ fontSize: 18, fontWeight: 900, color: acc }}>{a.kyc}</span>
+      </span>
     </div>
   );
 }
