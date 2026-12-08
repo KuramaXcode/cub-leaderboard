@@ -1,8 +1,9 @@
 // Leaderboard data feed.
 // Source: "Conversion Dashboard - CC" → "Conversion Data" tab (view-by-link CSV export).
-// Returns only CUB rows for the latest month in the sheet, as
+// Returns the latest month's conversions on every card for the CUB team's agents
+// (agents with at least one CUB conversion that month), as
 // Date, Phone Number, vKYC Status, RM, Card — with the phone column left blank,
-// since the frontend only uses Date and RM (see tracker/data.js parseCSV).
+// since the frontend only uses Date, RM and Card (see tracker/data.js parseCSV).
 const SHEET_ID = '11Hk4P_OL7yPBq-MPwE03n2B0NdEcSslRlBgbLcRjeAo';
 const GID = '635526849';
 const CARD = 'CUB';
@@ -55,23 +56,30 @@ function buildFeed(text) {
     throw new Error('expected columns Date, vKYC Status, RM, Card not found');
   }
 
+  // Pass 1: every valid row, plus the latest month that has CUB conversions.
   const kept = [];
   let latest = -1;
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
-    if (String(row[iCard] || '').trim().toUpperCase() !== CARD) continue;
+    const card = String(row[iCard] || '').trim().toUpperCase();
+    if (!card || card.startsWith('#')) continue;
     const rm = String(row[iRm] || '').trim();
     if (!rm || rm.startsWith('#')) continue;
     const key = monthKey(row[iDate]);
     if (key == null) continue;
-    if (key > latest) latest = key;
-    kept.push({ key, date: row[iDate].trim(), status: String(row[iStatus] || '').trim(), rm });
+    if (card === CARD && key > latest) latest = key;
+    kept.push({ key, date: row[iDate].trim(), status: String(row[iStatus] || '').trim(), rm, card });
   }
+
+  // CUB team = agents with at least one CUB conversion in that month.
+  // Their conversions on every card are included; other agents are left out.
+  const team = new Set();
+  for (const k of kept) if (k.key === latest && k.card === CARD) team.add(k.rm.toLowerCase());
 
   const out = ['Date,Phone Number,vKYC Status,RM,Card'];
   for (const k of kept) {
-    if (k.key !== latest) continue;
-    out.push([k.date, '', k.status, k.rm, CARD].map(csvCell).join(','));
+    if (k.key !== latest || !team.has(k.rm.toLowerCase())) continue;
+    out.push([k.date, '', k.status, k.rm, k.card].map(csvCell).join(','));
   }
   return out.join('\n') + '\n';
 }

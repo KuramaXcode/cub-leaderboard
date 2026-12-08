@@ -152,6 +152,7 @@
       if (cols.length < 5) continue;
       const dateStr = cols[0].trim();
       const rm = cols[3].trim();
+      const card = (cols[4] || '').trim().toUpperCase() || 'OTHER';
       if (!dateStr || !rm) continue;
 
       const parsed = parseDate(dateStr);
@@ -159,8 +160,9 @@
 
       const { month, dateStr: ds } = parsed;
       if (!monthMap[month]) monthMap[month] = {};
-      if (!monthMap[month][rm]) monthMap[month][rm] = { kyc: 0, dates: new Set(), dailyKycs: {} };
+      if (!monthMap[month][rm]) monthMap[month][rm] = { kyc: 0, dates: new Set(), dailyKycs: {}, cards: {} };
       monthMap[month][rm].kyc++;
+      monthMap[month][rm].cards[card] = (monthMap[month][rm].cards[card] || 0) + 1;
       monthMap[month][rm].dates.add(ds);
       monthMap[month][rm].dailyKycs[ds] = (monthMap[month][rm].dailyKycs[ds] || 0) + 1;
     }
@@ -195,7 +197,7 @@
         cum += d.dailyKycs[ds];
         return { date: ds, cum };
       });
-      return { name, kyc: d.kyc, days: d.dates.size, dailyEarnings, bestDayKyc, history };
+      return { name, kyc: d.kyc, days: d.dates.size, dailyEarnings, bestDayKyc, history, cards: d.cards };
     }).sort((a, b) => b.kyc - a.kyc);
 
     // Month label
@@ -268,7 +270,7 @@
       if (reqForTarget > topSlab.min) status = 'urgent';
 
       return {
-        id: 'a' + i, name: a.name, kyc: a.kyc, days: a.days,
+        id: 'a' + i, name: a.name, kyc: a.kyc, days: a.days, cards: a.cards || {},
         avg, slab, group, gate, earnings, unlocked, remDays,
         projKyc, projEarnings,
         reqForTarget, reqForGate, nextTier, status,
@@ -316,6 +318,27 @@
   /* '220' or '220 / 170' when groups differ — for headers. */
   const gateLabel = [...new Set(GROUPS.map(g => g.gate))].sort((x, y) => y - x).join(' / ');
 
-  window.TRACKER = { CONFIG, SLABS, GROUPS, groupFor, gateLabel, parseCSV, derive, rateForDay, rateForAvg, slabForAvg, inr, inrPlain, calcRemainingDays, firstToReach };
+  /* Card colours for the stacked bars. CUB uses the hero accent colour. */
+  const CARD_COLORS = { RBL: '#F74C32', HDFC: '#2EE0FF', IOB: '#FF8533' };
+  const CARD_FALLBACK = ['#FF42F7', '#80FF86', '#C2F6FF', '#FFC2FC'];
+  function cardColor(card, accentColor) {
+    if (card === 'CUB') return accentColor;
+    if (CARD_COLORS[card]) return CARD_COLORS[card];
+    let h = 0; for (const ch of card) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return CARD_FALLBACK[h % CARD_FALLBACK.length];
+  }
+  /* [[card, count], ...] with CUB first, then by count. */
+  function cardEntries(cards) {
+    return Object.entries(cards || {}).sort((x, y) =>
+      (x[0] === 'CUB' ? -1 : y[0] === 'CUB' ? 1 : y[1] - x[1]));
+  }
+  /* Team totals per card, for the legend. */
+  function teamCards(agents) {
+    const t = {};
+    (agents || []).forEach(a => Object.entries(a.cards || {}).forEach(([c, n]) => { t[c] = (t[c] || 0) + n; }));
+    return cardEntries(t);
+  }
+
+  window.TRACKER = { CONFIG, SLABS, GROUPS, groupFor, gateLabel, parseCSV, derive, rateForDay, rateForAvg, slabForAvg, inr, inrPlain, calcRemainingDays, firstToReach, cardColor, cardEntries, teamCards };
 
 })();

@@ -77,7 +77,7 @@ function TeamStrip({ team, accent, live, monthLabel, asOf, calendarDaysLeft, tot
         <div>
           <div style={{ fontWeight: 900, fontSize: 22, letterSpacing: '-0.02em', lineHeight: '24px' }}>team alpha</div>
           <div style={{ fontSize: 13, color: 'var(--ss-yellow-1)', fontWeight: 900, letterSpacing: '0.02em' }}>performance tracker</div>
-          <div style={{ fontSize: 11, color: 'var(--fg-muted)', letterSpacing: '0.02em' }}>cub credit card · kyc</div>
+          <div style={{ fontSize: 11, color: 'var(--fg-muted)', letterSpacing: '0.02em' }}>credit card kycs · all cards</div>
         </div>
       </div>
 
@@ -160,7 +160,11 @@ function GateBar({ a, accent, gateViz, rowDesign, height = 16 }) {
       {gateViz === 'zones' && (
         <div style={{ position: 'absolute', left: gatePct + '%', right: 0, top: 0, bottom: 0, background: 'rgba(0,224,11,0.14)', borderRadius: '0 99px 99px 0' }} />
       )}
-      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: curPct + '%', minWidth: curPct > 0 ? 6 : 0, background: fill, borderRadius: 99, boxShadow: fillGlow, transition: 'width 700ms var(--ease-out), background 300ms' }} />
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: curPct + '%', minWidth: curPct > 0 ? 6 : 0, background: fill, borderRadius: 99, boxShadow: fillGlow, overflow: 'hidden', display: 'flex', transition: 'width 700ms var(--ease-out), background 300ms' }}>
+        {gateViz !== 'lock' && a.kyc > 0 && T.cardEntries(a.cards).map(([card, n]) => (
+          <div key={card} title={`${card}: ${n} kycs`} style={{ width: (n / a.kyc) * 100 + '%', height: '100%', background: T.cardColor(card, acc) }} />
+        ))}
+      </div>
       <div style={{ position: 'absolute', left: gatePct + '%', top: -5, bottom: -5, width: 2, background: unlocked ? 'var(--ss-green-3)' : 'var(--ss-yellow-1)', transform: 'translateX(-1px)', zIndex: 2 }} />
       {minimal ? (
         <div title={`payout unlocks at ${a.gate} kycs`} style={{ position: 'absolute', left: gatePct + '%', top: -14, transform: 'translateX(-50%)', zIndex: 3, color: unlocked ? 'var(--ss-green-3)' : 'var(--ss-yellow-1)' }}>
@@ -262,7 +266,15 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
         <span style={{ fontSize: 12, color: 'var(--fg-muted)', letterSpacing: '0.04em', whiteSpace: 'nowrap', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>ranked by total kycs · gate at {T.gateLabel} · target {T.CONFIG.monthlyTarget}</span>
         <div style={{ fontSize: 11, color: 'var(--fg-muted)', display: 'flex', gap: 16, flexShrink: 0, letterSpacing: '0.04em' }}>
           <span style={{ width: 230 }}>agent</span>
-          <span style={{ flex: 1 }}>progress to {T.CONFIG.barMax}</span>
+          <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
+            progress to {T.CONFIG.barMax}
+            {T.teamCards(agents).map(([card, n]) => (
+              <span key={card} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <span style={{ width: 9, height: 9, borderRadius: 99, background: T.cardColor(card, accent === 'yellow' ? 'var(--ss-yellow-1)' : 'var(--ss-blue-4)') }} />
+                {card.toLowerCase()} <span className="num" style={{ color: 'var(--ss-white)' }}>{n}</span>
+              </span>
+            ))}
+          </span>
           <span>earnings</span>
         </div>
       </div>
