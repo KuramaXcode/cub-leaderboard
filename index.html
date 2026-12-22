@@ -234,11 +234,6 @@
           <div style={{ flex: 1, display: 'flex', gap: 13, minHeight: 0 }}>
             <Leaderboard agents={data.agents} accent={t.accent} gateViz={t.gateViz}
               rowDesign={t.rowDesign} onHover={setHovered} hovered={hovered} />
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 11 }}>
-              <IncentiveBanner agents={data.agents} />
-              <MysteryFastest300 agents={data.agents} />
-              <MysteryBestDay data={data} />
-            </div>
           </div>
 
           <div style={{ display: 'flex', gap: 13, height: 272, flexShrink: 0 }}>

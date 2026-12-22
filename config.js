@@ -14,25 +14,6 @@ window.TRACKER_CONFIG = {
   teamTargetAim:  3700,  // team aim / stretch target
   teamTargetMax:  4000,  // team max / moonshot (100% bar = this)
 
-  /* ── SPECIAL MONTHLY CHALLENGES ──────────────────────────── */
-  // Challenge 1 — blue card (e.g. LED Panda, first to hit a KYC milestone)
-  challenge1Eyebrow:   'special challenge',
-  incentivePrizeAt:    220,
-  incentivePrizeLabel: 'win the led panda 🐼',
-  incentivePrizeDesc:  'first agent to hit 220 kycs takes the trophy home',
-
-  // Challenge 2 — purple card (fastest to monthly target)
-  challenge2Eyebrow:   'special challenge',
-  mysteryATitle:       '🎁 fastest to 280 kycs',
-  mysteryADesc:        'first agent to close 280 kycs this month wins a prize',
-  mysteryATarget:      280,   // differs from monthlyTarget (220)
-
-  // Challenge 3 — green card (best single day)
-  challenge3Eyebrow:   'special challenge',
-  mysteryBTitle:       '🎁 best day on the floor',
-  mysteryBDesc:        'most kycs completed in a single working day this month',
-  mysteryBNote:        'record resets each month · prize announced end of month',
-
 };
 
 /* ── GROUPS ──────────────────────────────────────────────────
