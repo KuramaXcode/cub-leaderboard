@@ -122,7 +122,7 @@ function TeamStrip({ team, accent, live, monthLabel, asOf, calendarDaysLeft, tot
         <Stat label="pace needed" sub="per agent / day">
           <span className="num" style={{ fontWeight: 900, fontSize: 30, letterSpacing: '-0.02em', color: acc }}>{team.perAgentPace.toFixed(1)}</span>
         </Stat>
-        <Stat label="unlocked" sub="crossed ₹ gate">
+        <Stat label="unlocked" sub="crossed gate">
           <span className="num" style={{ fontWeight: 900, fontSize: 30, letterSpacing: '-0.02em' }}>{team.crossedGate}</span>
           <span style={{ fontSize: 14, color: 'var(--fg-muted)', fontWeight: 900 }}>/ {totalAgents}</span>
         </Stat>
@@ -167,11 +167,11 @@ function GateBar({ a, accent, gateViz, rowDesign, height = 16 }) {
       </div>
       <div style={{ position: 'absolute', left: gatePct + '%', top: -5, bottom: -5, width: 2, background: unlocked ? 'var(--ss-green-3)' : 'var(--ss-yellow-1)', transform: 'translateX(-1px)', zIndex: 2 }} />
       {minimal ? (
-        <div title={`payout unlocks at ${a.gate} kycs`} style={{ position: 'absolute', left: gatePct + '%', top: -14, transform: 'translateX(-50%)', zIndex: 3, color: unlocked ? 'var(--ss-green-3)' : 'var(--ss-yellow-1)' }}>
+        <div title={`gate at ${a.gate} kycs`} style={{ position: 'absolute', left: gatePct + '%', top: -14, transform: 'translateX(-50%)', zIndex: 3, color: unlocked ? 'var(--ss-green-3)' : 'var(--ss-yellow-1)' }}>
           <Lock s={10} />
         </div>
       ) : (
-        <div title={`payout unlocks at ${a.gate} kycs`} style={{
+        <div title={`gate at ${a.gate} kycs`} style={{
           position: 'absolute', left: gatePct + '%', top: '50%', transform: 'translate(-50%,-50%)', zIndex: 3,
           width: 20, height: 20, borderRadius: 99, display: 'grid', placeItems: 'center',
           background: unlocked ? 'var(--ss-green-4)' : 'var(--ss-black)',
@@ -289,7 +289,7 @@ function Leaderboard({ agents, accent, gateViz, rowDesign, onHover, hovered }) {
               </span>
             ))}
           </span>
-          <span>earnings</span>
+          <span>incentives</span>
         </div>
       </div>
       <div ref={visibleRef} style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
@@ -340,19 +340,6 @@ function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered, ope
             <span className="num" style={{ fontWeight: 900, fontSize: 14 }}>{a.avg.toFixed(1)}</span>
             <span style={{ fontSize: 10, color: 'var(--fg-muted)', letterSpacing: '0.04em' }}>avg/day</span>
           </span>
-          {(() => {
-            // below ₹80/kyc, aim straight for the first ₹80+ tier
-            const s80 = [...a.group.slabs].reverse().find(s => s.rate >= 80);
-            const target = a.slab.rate < 80 && s80 ? { avg: s80.min, rate: s80.rate } : a.nextTier;
-            return target
-              ? <span style={{ fontSize: 12, color: 'var(--fg-muted)', fontWeight: 900, whiteSpace: 'nowrap' }}>
-                  aim <span className="num" style={{ color: 'var(--ss-yellow-1)' }}>{target.avg}</span>/day
-                  {' → '}<span style={{ color: acc }}>{T.inr(target.rate)}/kyc</span>
-                </span>
-              : <span style={{ fontSize: 12, color: 'var(--ss-yellow-1)', fontWeight: 900, whiteSpace: 'nowrap' }}>
-                  {T.inr(a.slab.rate)}/kyc · peak 🔥
-                </span>;
-          })()}
         </div>
       </div>
       {/* progress — tap to see the split by card */}
@@ -371,24 +358,9 @@ function AgentRow({ a, accent, gateViz, rowDesign, top, h, onHover, hovered, ope
         </div>
         <GateBar a={a} accent={accent} gateViz={gateViz} rowDesign={rowDesign} height={rowDesign === 'stat' ? 7 : 14} />
       </div>
-      {/* earnings — daily payout model */}
+      {/* incentives — hidden, being revised */}
       <EarningsCell a={a} accent={accent} />
       {open && <CardBreakdown a={a} acc={acc} onClose={() => onToggle && onToggle(a.id)} />}
-      {/* hover tooltip */}
-      {hovered && !open && a.nextTier && (
-        <div style={{
-          position: 'absolute', right: 224, top: '50%', transform: 'translateY(-50%)', zIndex: 20,
-          display: 'flex', alignItems: 'center', gap: 7, padding: '6px 12px', borderRadius: 10,
-          background: 'rgba(12,14,18,0.97)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-deep)',
-          whiteSpace: 'nowrap', pointerEvents: 'none',
-        }}>
-          <Bolt s={13} c="var(--ss-yellow-1)" />
-          <span style={{ fontSize: 12, color: 'var(--fg-secondary)' }}>next tier</span>
-          <span className="num" style={{ fontSize: 13, fontWeight: 900, color: acc }}>{T.inr(a.nextTier.rate)}/kyc</span>
-          <span style={{ fontSize: 12, color: 'var(--fg-muted)' }}>on days you hit</span>
-          <span className="num" style={{ fontSize: 13, fontWeight: 900, color: 'var(--ss-yellow-1)' }}>{a.nextTier.avg}/day</span>
-        </div>
-      )}
     </div>
   );
 }
@@ -423,29 +395,10 @@ function CardBreakdown({ a, acc, onClose }) {
   );
 }
 
-function EarningsCell({ a, accent }) {
-  const acc = accent === 'yellow' ? 'var(--ss-yellow-1)' : 'var(--ss-blue-4)';
-  const projColor = a.unlocked ? acc : 'var(--ss-yellow-1)';
-  if (a.unlocked) {
-    return (
-      <div style={{ textAlign: 'right' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 5 }}>
-          <span style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--ss-green-1)', textTransform: 'lowercase' }}>payable</span>
-          <span style={{ width: 6, height: 6, borderRadius: 99, background: 'var(--ss-green-3)' }} />
-        </div>
-        <CountUp value={a.earnings} fmt={v => T.inr(v)} className="num" style={{ fontWeight: 900, fontSize: 27, letterSpacing: '-0.03em', color: 'var(--ss-green-3)' }} />
-        <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 1 }}>max <span className="num" style={{ color: acc, fontWeight: 900 }}>{T.inr(a.projEarnings)}</span></div>
-      </div>
-    );
-  }
+function EarningsCell({ a }) {
   return (
-    <div style={{ textAlign: 'right' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 5, color: 'var(--fg-muted)' }}>
-        <Lock s={12} />
-        <span style={{ fontSize: 10, letterSpacing: '0.08em', textTransform: 'lowercase' }}>locked · earned so far</span>
-      </div>
-      <CountUp value={a.earnings} fmt={v => T.inr(v)} className="num" style={{ fontWeight: 900, fontSize: 27, letterSpacing: '-0.03em', color: 'var(--fg-secondary)' }} />
-      <div style={{ fontSize: 11, color: 'var(--fg-muted)', marginTop: 1 }}>max <span className="num" style={{ color: 'var(--ss-yellow-1)', fontWeight: 900 }}>{T.inr(a.projEarnings)}</span></div>
+    <div style={{ textAlign: 'right', color: 'var(--fg-muted)' }}>
+      <div style={{ fontSize: 12, fontWeight: 900, textTransform: 'lowercase' }}>being revised</div>
     </div>
   );
 }
@@ -490,7 +443,7 @@ function UnlockRace({ agents, accent, data, extraQuests }) {
           <Lock s={16} c="var(--ss-yellow-1)" /> unlock race
         </h2>
         <span style={{ fontSize: 12, color: 'var(--fg-muted)', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
-          first to {T.gateLabel} turns on payout · {unlockedCount} of {agents.length} unlocked
+          first to {T.gateLabel} clears the gate · {unlockedCount} of {agents.length} unlocked
         </span>
         <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 900, color: 'var(--ss-yellow-1)', whiteSpace: 'nowrap' }}>finish · {T.gateLabel}</span>
       </div>
@@ -538,7 +491,7 @@ function UnlockRace({ agents, accent, data, extraQuests }) {
           <QuestCard
             icon={<Trophy s={12} />} tone="var(--ss-green-3)" label="gate cleared"
             value={<span><span className="num">{team.crossedGate}</span> of {agents.length}</span>}
-            sub="agents are payable" />
+            sub="agents cleared the gate" />
         </div>
       </div>
     </section>
