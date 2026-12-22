@@ -7,7 +7,7 @@
 window.TRACKER_CONFIG = {
 
   /* ── TARGETS ──────────────────────────────────────────────── */
-  monthlyTarget:  220,   // KYCs each agent must hit for full payout
+  monthlyTarget:  220,   // KYCs each agent must hit
   barMax:         300,   // KYC count the leaderboard progress bars run to (100% = this)
   gate:           220,   // default gate (per-group gates live in TRACKER_GROUPS)
   teamTarget:     3300,  // team floor target (shown on progress bar)
@@ -35,29 +35,19 @@ window.TRACKER_CONFIG = {
 
 };
 
-/* ── PAYOUT GROUPS ───────────────────────────────────────────
-   Each group has its own monthly gate and daily rate ladder.
-   Rate is ₹ per KYC earned on days where daily count >= min.
-   Order matters: first match wins (highest min first).
+/* ── GROUPS ──────────────────────────────────────────────────
+   Each group has its own monthly gate. `sprint` is the daily KYC
+   count used to project the max possible KYCs for the month.
+   No rupee amounts live here: incentives are being revised and are
+   deliberately not shipped to the browser.
    The FIRST group is the default for any agent not listed in a
    group's `members` (matched case-insensitively on the sheet's RM name).
    ─────────────────────────────────────────────────────────── */
 window.TRACKER_GROUPS = [
   {
-    id: 'mg220', gate: 220,
-    // One target for everyone from Dec 2026: Arpit, Anoj, Nikhil, Nitika and
-    // Ritika no longer have adjusted targets (the old 170 group is gone).
+    id: 'mg220', gate: 220, sprint: 15,
     members: ['Anjali Bharti', 'Antara', 'Fiza', 'Hanok', 'Khushboo', 'Kunal Kumar', 'Mayank',
               'Pratikshya', 'Rishabh Kumar', 'Sanjana', 'Sonali', 'Yashveer Singh', 'Yashveer', 'Satyam',
               'Arpit', 'Anoj', 'Nikhil', 'Nitika', 'Ritika'],
-    slabs: [
-      { min: 15, rate: 125, label: '15+' },
-      { min: 14, rate: 105, label: '14' },
-      { min: 12, rate:  85, label: '12–13' },
-      { min: 11, rate:  65, label: '11' },
-      { min: 10, rate:  55, label: '10' },
-      { min:  9, rate:  45, label: '9' },
-      { min:  0, rate:   0, label: '0–8' },
-    ],
   },
 ];

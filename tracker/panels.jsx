@@ -158,41 +158,12 @@ function MysteryBestDay({ data }) {
   );
 }
 
-// ── Payout Tiers ──────────────────────────────────────────────────
-function PayoutTiers({ agents, accent }) {
-  const occ = {};
-  agents.forEach(a => { occ[a.slab.rate] = (occ[a.slab.rate] || 0) + 1; });
+// ── Incentives notice (replaces the payout-tiers panel) ───────────
+function PayoutTiers() {
   return (
-    <section style={{ flex: '1.05', minWidth: 0, background: 'var(--ss-white-10)', border: '1px solid var(--border-faint)', borderRadius: 18, padding: '12px 16px', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 7 }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900, letterSpacing: '-0.02em' }}>payout tiers</h2>
-        <span style={{ fontSize: 11, color: 'var(--fg-muted)', letterSpacing: '0.04em' }}>rate per kyc by daily count</span>
-      </div>
-      <div style={{ flex: 1, display: 'flex', gap: 6 }}>
-        {[...TT.SLABS].reverse().map(s => {
-          const here = occ[s.rate] || 0;
-          const top = s.rate >= 100;
-          return (
-            <div key={s.label} style={{
-              flex: 1, borderRadius: 10, padding: '8px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 5,
-              background: here ? (top ? 'rgba(238,255,65,0.12)' : 'rgba(61,65,250,0.14)') : 'var(--ss-white-10)',
-              border: here ? `1px solid ${top ? 'rgba(238,255,65,0.4)' : 'rgba(61,65,250,0.45)'}` : '1px solid var(--border-faint)',
-            }}>
-              <div style={{ fontSize: 11, color: 'var(--fg-muted)', fontWeight: 900, letterSpacing: '0.02em', textAlign: 'center' }}>
-                {s.label}<span style={{ fontSize: 8, fontWeight: 400, display: 'block', marginTop: -1 }}>/day</span>
-              </div>
-              <div className="num" style={{ fontWeight: 900, fontSize: s.rate === 0 ? 16 : 19, letterSpacing: '-0.03em', color: s.rate === 0 ? 'var(--fg-muted)' : (top ? 'var(--ss-yellow-1)' : 'var(--fg-primary)') }}>
-                {s.rate === 0 ? '₹0' : TT.inr(s.rate)}
-              </div>
-              <div style={{ height: 18, display: 'flex', alignItems: 'center' }}>
-                {here > 0
-                  ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 10, fontWeight: 900, padding: '1px 6px', borderRadius: 99, background: top ? 'var(--ss-yellow-1)' : 'var(--ss-blue-4)', color: top ? '#000' : '#fff' }}><span className="num">{here}</span> here</span>
-                  : <span style={{ fontSize: 9, color: 'var(--fg-muted)' }}>—</span>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+    <section style={{ flex: '1.05', minWidth: 0, background: 'var(--ss-white-10)', border: '1px solid var(--border-faint)', borderRadius: 18, padding: '12px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, textAlign: 'center' }}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900, letterSpacing: '-0.02em' }}>incentives</h2>
+      <span style={{ fontSize: 13, color: 'var(--fg-muted)', letterSpacing: '0.02em', maxWidth: 360 }}>incentives are being revised. updated details will be shared soon.</span>
     </section>
   );
 }
